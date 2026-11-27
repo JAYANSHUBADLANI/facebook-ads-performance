@@ -1,3 +1,4 @@
+import math
 import sys
 from pathlib import Path
 
@@ -34,6 +35,18 @@ def test_attribution_quirks_are_counted(built):
     stats, _ = built
     assert stats["zero_click_ads"] == 1 and stats["enquiries_without_clicks"] == 1
     assert stats["purchases_above_enquiries"] == 0
+    assert stats["zero_spend_ads"] == 1 and stats["ads_with_enquiries"] == 3
+
+
+def test_zero_spend_purchases_are_split_out(built, tmp_path):
+    con = duckdb.connect()
+    con.execute(f"CREATE VIEW ads AS SELECT * FROM '{tmp_path / 'ads.parquet'}'")
+    z = analysis.zero_spend_check(con, save=False)
+    # campaign 936's only ad spent nothing but holds a purchase, so it has no paid-ads cost
+    assert z[936]["zero_spend_purchases"] == 1 and z[936]["zero_spend_purchase_share"] == 1.0
+    assert math.isnan(z[936]["cpp_paid_ads_only"])
+    assert z[1178]["zero_spend_ads"] == 0
+    assert z[1178]["cpp_paid_ads_only"] == pytest.approx(15.5 / 1)
 
 
 def test_bootstrap_ratio_matches_point_estimate_and_brackets_it():

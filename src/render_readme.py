@@ -13,6 +13,7 @@ def render() -> Path:
     r = json.loads((ROOT / "reports" / "results.json").read_text())
     T, C, A, G, RR, S, I, SC, d = (r[k] for k in ["totals", "campaigns", "age", "gender", "rate_ratios", "segments", "interest", "scenario", "data"])
     main = C[str(r["main_campaign"])]
+    Z = r["zero_spend"]
     camp_rows = "\n".join(f"| {cid} | {c['ads']:,.0f} | {c['ad_sets']:,.0f} | {c['spend']:,.0f} | {p(c['spend_share'])} | {p(c['ctr'], 3)} | "
                           f"{c['cpc']:.2f} | {c['purchases']:,.0f} | {c['cost_per_purchase']:.2f} | {p(c['approval_rate'])} |" for cid, c in C.items())
     age_rows = "\n".join(f"| {a} | {v['spend']:,.0f} | {p(v['spend_share'])} | {v['purchases']:,.0f} | {p(v['purchase_share'])} | {p(v['ctr'], 3)} | "
@@ -41,6 +42,10 @@ def render() -> Path:
         "zero_click": d["zero_click_ads"], "enq_no_click": d["enquiries_without_clicks"], "enq_gt_click": d["enquiries_above_clicks"],
         "c936": f"{C['936']['cost_per_purchase']:.1f}", "c916": f"{C['916']['cost_per_purchase']:.1f}",
         "small_share": p(C["936"]["spend_share"] + C["916"]["spend_share"]),
+        "zero_spend": d["zero_spend_ads"], "enq_ads": f"{d['ads_with_enquiries']:,}", "enq_ads_share": p(d["ads_with_enquiries"] / d["ads"]),
+        "z936_ads": Z["936"]["zero_spend_ads"], "n936_ads": f"{C['936']['ads']:,.0f}", "z936_pur": Z["936"]["zero_spend_purchases"],
+        "z936_share": p(Z["936"]["zero_spend_purchase_share"], 0), "c936_paid": f"{Z['936']['cpp_paid_ads_only']:.1f}",
+        "c916_paid": f"{Z['916']['cpp_paid_ads_only']:.1f}", "z1178_pur": Z[str(r["main_campaign"])]["zero_spend_purchases"],
     }
     text = (ROOT / "reports" / "README_template.md").read_text()
     for k, val in v.items():

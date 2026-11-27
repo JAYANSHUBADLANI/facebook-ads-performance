@@ -44,11 +44,13 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
                SUM(CASE WHEN enquiries > clicks THEN 1 ELSE 0 END),
                SUM(CASE WHEN purchases > enquiries THEN 1 ELSE 0 END),
                SUM(CASE WHEN clicks > 0 AND spend = 0 THEN 1 ELSE 0 END),
-               SUM(CASE WHEN spend = 0 THEN 1 ELSE 0 END)
+               SUM(CASE WHEN spend = 0 THEN 1 ELSE 0 END),
+               SUM(CASE WHEN enquiries > 0 THEN 1 ELSE 0 END)
         FROM ads""").fetchone()
     raw_cols = len(con.execute("SELECT * FROM read_csv(?, header = true) LIMIT 0", [str(raw)]).description)
     keys = ["ads", "unique_ads", "ad_sets", "campaigns", "interests", "zero_click_ads", "enquiries_without_clicks",
-            "enquiries_above_clicks", "purchases_above_enquiries", "clicks_without_spend", "zero_spend_ads"]
+            "enquiries_above_clicks", "purchases_above_enquiries", "clicks_without_spend", "zero_spend_ads",
+            "ads_with_enquiries"]
     return {"raw_columns": raw_cols, **dict(zip(keys, s))}
 
 

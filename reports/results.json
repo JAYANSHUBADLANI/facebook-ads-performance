@@ -11,7 +11,8 @@
     "enquiries_above_clicks": 218,
     "purchases_above_enquiries": 0,
     "clicks_without_spend": 0,
-    "zero_spend_ads": 207
+    "zero_spend_ads": 207,
+    "ads_with_enquiries": 1135
   },
   "totals": {
     "ads": 1143.0,
@@ -222,6 +223,26 @@
       "net_extra_purchases": 34.29581410220105,
       "uplift": 0.039330062043808546,
       "new_cost_per_purchase": 61.41719854874791
+    }
+  },
+  "zero_spend": {
+    "916": {
+      "zero_spend_ads": 19,
+      "zero_spend_purchases": 8,
+      "zero_spend_purchase_share": 0.3333333333333333,
+      "cpp_paid_ads_only": 9.356875041062498
+    },
+    "936": {
+      "zero_spend_ads": 176,
+      "zero_spend_purchases": 65,
+      "zero_spend_purchase_share": 0.3551912568306011,
+      "cpp_paid_ads_only": 24.520084736728798
+    },
+    "1178": {
+      "zero_spend_ads": 12,
+      "zero_spend_purchases": 3,
+      "zero_spend_purchase_share": 0.0034403669724770644,
+      "cpp_paid_ads_only": 64.05310697193786
     }
   },
   "funnel": {

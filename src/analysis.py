@@ -61,6 +61,26 @@ def poisson_rate_ratios(df: pd.DataFrame) -> dict:
     return out
 
 
+def zero_spend_check(con, save: bool = True) -> dict:
+    """Per campaign: how many ads have zero spend, the purchases credited to them, and cost per purchase without them.
+
+    Facebook can credit conversions to an ad that recorded no spend (view-through or delayed attribution). Those
+    purchases lower cost per purchase without costing anything, so the headline number is shown both ways.
+    """
+    df = con.execute("""
+        SELECT campaign_id,
+               SUM(CASE WHEN spend = 0 THEN 1 ELSE 0 END)          AS zero_spend_ads,
+               SUM(CASE WHEN spend = 0 THEN purchases ELSE 0 END)  AS zero_spend_purchases,
+               SUM(purchases)                                      AS purchases,
+               SUM(spend) / NULLIF(SUM(CASE WHEN spend > 0 THEN purchases ELSE 0 END), 0) AS cpp_paid_ads_only
+        FROM ads GROUP BY campaign_id ORDER BY campaign_id""").df()
+    if save:
+        df.to_csv(TABLES / "zero_spend_by_campaign.csv", index=False)
+    return {int(row.campaign_id): {"zero_spend_ads": int(row.zero_spend_ads), "zero_spend_purchases": int(row.zero_spend_purchases),
+                                   "zero_spend_purchase_share": float(row.zero_spend_purchases / row.purchases),
+                                   "cpp_paid_ads_only": float(row.cpp_paid_ads_only)} for row in df.itertuples()}
+
+
 def budget_scenario(seg: pd.DataFrame) -> dict:
     s = seg.sort_values("cost_per_purchase").reset_index(drop=True)
     receivers, donors = s.head(2), s.tail(2)
@@ -163,6 +183,7 @@ def main(load_stats: dict) -> dict:
     rho, rho_p = stats.spearmanr(interest["ctr"], interest["cost_per_purchase"])
     seg_corr = stats.spearmanr(t["by_segment"]["ctr"], t["by_segment"]["cost_per_purchase"])
     scen = budget_scenario(t["by_segment"])
+    zero = zero_spend_check(con)
     figures(t, age_ci, gender_ci, interest, scen)
 
     tot, camp = t["totals"].iloc[0], t["by_campaign"].set_index("campaign_id")
@@ -185,6 +206,7 @@ def main(load_stats: dict) -> dict:
                      "n_interests_main": int(len(t["by_interest"])),
                      "cpp_min": float(interest["cost_per_purchase"].min()), "cpp_max": float(interest["cost_per_purchase"].max())},
         "scenario": scen,
+        "zero_spend": zero,
         "funnel": {row.stage: float(row.volume) for row in t["funnel"].itertuples()},
     }
     (ROOT / "reports" / "results.json").write_text(json.dumps(r, indent=2))

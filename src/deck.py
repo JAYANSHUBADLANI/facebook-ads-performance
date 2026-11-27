@@ -49,6 +49,7 @@ def picture_slide(prs, title, sub, fig, items, n, width=7.6):
 def build() -> Path:
     r = json.loads((ROOT / "reports" / "results.json").read_text())
     T, C, A, G, RR, S, I, SC = r["totals"], r["campaigns"], r["age"], r["gender"], r["rate_ratios"], r["segments"], r["interest"], r["scenario"]
+    Z = r["zero_spend"]
     main = C[str(r["main_campaign"])]
     prs = Presentation(); prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 
@@ -88,6 +89,7 @@ def build() -> Path:
             para.alignment = PP_ALIGN.CENTER
     bullets(s, [
         f"Campaigns 936 and 916 cost {C['936']['cost_per_purchase']:.1f} and {C['916']['cost_per_purchase']:.1f} per purchase, but together spent under {pct(C['936']['spend_share'] + C['916']['spend_share'], 0)} of the budget. Cheap at small scale does not mean cheap at large scale.",
+        f"{pct(Z['936']['zero_spend_purchase_share'], 0)} of campaign 936's purchases sit on ads that spent nothing. Counting only ads that spent money, it costs {Z['936']['cpp_paid_ads_only']:.1f} per purchase.",
         f"About a third of enquiries become purchases in every campaign ({pct(T['approval_rate'])} overall), so the difference between audiences is in reaching buyers, not in closing them.",
     ], Inches(0.5), Inches(4.7), Inches(12.3), Inches(2.2))
     footer(s, 3)
@@ -133,7 +135,7 @@ def build() -> Path:
     add_title(s, "Recommendations")
     recs = [("1. Rebalance age targeting", "Shift budget from 40-49 toward 30-34 in steps of about 10%, checking cost per purchase after each step."),
             ("2. Optimise for purchases, not clicks", "Set the campaign objective and the reporting KPI to cost per purchase; CTR rewards the wrong audiences here."),
-            ("3. Test the small campaigns at scale", f"Campaign 936 converts at {C['936']['cost_per_purchase']:.1f} per purchase on small spend. Double its budget for a fixed period and measure."),
+            ("3. Test the small campaigns at scale", f"Campaign 936 costs {Z['936']['cpp_paid_ads_only']:.1f} per purchase on ads that spent money, against {C[str(r['main_campaign'])]['cost_per_purchase']:.1f} for {r['main_campaign']}. Double its budget for a fixed period and measure."),
             ("4. Review interest targeting", f"Interest codes range from {I['cpp_min']:.0f} to {I['cpp_max']:.0f} per purchase; pause the most expensive ones inside each age band."),
             ("5. Run a holdout test", "Purchases include view-through attribution. A geographic or audience holdout would show how many purchases the ads actually cause.")]
     tbl = s.shapes.add_table(len(recs), 2, Inches(0.5), Inches(1.8), Inches(12.3), Inches(4.8)).table

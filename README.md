@@ -43,7 +43,10 @@ currency, so spend is shown in its own units.
 Data checks (`src/load.py`): 207 ads have zero clicks, and 204 of them still have
 enquiries; 218 ads have more enquiries than clicks. Facebook credits conversions to people who
 saw an ad and converted later without clicking, so conversions are never divided by clicks here.
-Cost per purchase (spend / purchases) is the main KPI. No rows were dropped.
+The same 207 zero-click ads also have zero spend. 1,135 of all 1,143 ads (99.3%) have at least one
+enquiry, one of them on just 87 impressions. Real delivery rarely looks like that, so treat the export's
+conversion credit as generous. Cost per purchase (spend / purchases) is the main KPI.
+No rows were dropped.
 
 ## KPIs by campaign
 
@@ -54,8 +57,12 @@ Cost per purchase (spend / purchases) is the main KPI. No rows were dropped.
 | 916 | 54 | 47 | 150 | 0.3% | 0.023% | 1.32 | 24 | 6.24 | 41.4% |
 
 Campaigns 936 and 916 look far cheaper (15.8 and 6.2 per purchase) but together spent
-5.2% of the budget. Cost per purchase usually rises with spend, so these are candidates to test
-at a bigger budget, not proof they would stay cheap. About a third of enquiries become purchases in every
+5.2% of the budget. Part of that is credit on ads that spent nothing: in campaign 936,
+176 of 464 ads have zero spend and carry 65 of its purchases (36%). Counting only
+ads that spent money, 936 costs 24.5 per purchase and 916 costs 9.4. In campaign 1178 the same
+adjustment barely moves the number (3 purchases on zero-spend ads). Both small campaigns are still
+cheaper than 1178, but cost per purchase usually rises with spend, so they are candidates to test at a
+bigger budget and give no guarantee that the low cost would hold. About a third of enquiries become purchases in every
 campaign (33.1% overall), so audiences differ in how many buyers they reach, not in how well they close.
 The rest of the analysis is inside campaign 1178, so that differences between products and creatives
 across campaigns do not mix into the audience comparison.
@@ -131,7 +138,7 @@ The workbook's Budget shift sheet recalculates this for any share moved and any 
 
 1. **Rebalance age targeting** from 40-49 toward 30-34, in steps of about 10% of budget, checking cost per purchase after each.
 2. **Optimise and report on cost per purchase,** not clicks or CTR.
-3. **Test campaign 936 at a larger budget** for a fixed period; it costs 15.8 per purchase at small scale.
+3. **Test campaign 936 at a larger budget** for a fixed period; it costs 24.5 per purchase on ads that spent money (15.8 with zero-spend ads counted), against 63.8 for 1178.
 4. **Prune interest codes:** within the main campaign they range from 29 to 113 per purchase.
 5. **Run a holdout test.** Conversions include view-through credit; an audience or geographic holdout would measure how many purchases the ads actually cause.
 
@@ -144,6 +151,10 @@ kaggle datasets download loveall/clicks-conversion-tracking -p data/raw --unzip
 cd src && python run_all.py
 pytest -q ../tests
 ```
+
+The workbook is written with openpyxl, which stores formulas but not their results, so a freshly built
+file shows empty cells in previews (Quick Look, phone, Drive) until a spreadsheet app recalculates it.
+The committed copy was opened and saved once in Excel so the values are stored. Do the same after a rebuild.
 
 ## Limits
 
